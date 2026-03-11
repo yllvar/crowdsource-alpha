@@ -1,0 +1,9 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+numReplicas = 2
+healthcheckPath = "/health"
+healthcheckTimeout = 100
+startCommand = "uvicorn services.orchestrator.main:app --host 0.0.0.0 --port $PORT"
+restartPolicyType = "ON_FAILURE"

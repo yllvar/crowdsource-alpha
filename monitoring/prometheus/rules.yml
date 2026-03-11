@@ -1,0 +1,62 @@
+groups:
+  - name: crowdquant_alerts
+    rules:
+      # Critical: Scoring phase exceeding 30min SLA
+      - alert: CycleStalled
+        expr: cycle_phase_duration_seconds{phase="scoring"} > 1800
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scoring phase exceeding 30min SLA"
+          description: "Cycle scoring has been running for {{ $value }}s (SLA: 1800s)"
+
+      # Warning: Scoring queue backing up
+      - alert: ScoringBacklog
+        expr: scoring_queue_depth{worker_type="all"} > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scoring queue depth > 1000 for 5 minutes"
+          description: "Queue depth: {{ $value }}. Consider scaling scoring workers."
+
+      # Warning: Ensemble calibration degraded
+      - alert: CalibrationDrift
+        expr: ensemble_calibration_error > 0.1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ensemble calibration error > 0.1"
+          description: "ECE: {{ $value }}. Review contributor quality and calibration window."
+
+      # Critical: API error rate spike
+      - alert: HighAPIErrorRate
+        expr: rate(submission_errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Submission error rate > 10%"
+          description: "Error rate: {{ $value }}/s. Check validation logs."
+
+      # Warning: Cycle completion SLO breach
+      - alert: CycleCompletionSlow
+        expr: cycle_phase_duration_seconds{phase="complete"} > 3600
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cycle took > 60 minutes to complete"
+          description: "Duration: {{ $value }}s. Investigate bottleneck phase."
+
+      # Critical: Database connection issues
+      - alert: DatabaseUnhealthy
+        expr: up{job="crowdquant-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CrowdQuant API is down"
+          description: "Health check failing for > 1 minute."

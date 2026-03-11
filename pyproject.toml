@@ -1,0 +1,90 @@
+[project]
+name = "crowdquant"
+version = "0.1.0"
+description = "Crowdsourced Alpha Platform — high-throughput prediction ensemble system"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Iqbal Zainal"},
+]
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "httpx>=0.26.0",
+
+    # Database (Neon PostgreSQL)
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+
+    # Redis (Streams + caching)
+    "redis[hiredis]>=5.0.0",
+
+    # Data processing
+    "polars>=0.20.0",
+    "numpy>=1.26.0",
+
+    # ML / Calibration
+    "scikit-learn>=1.4.0",
+
+    # Observability
+    "prometheus-client>=0.20.0",
+    "structlog>=24.1.0",
+
+    # Configuration
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+
+    # Security
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+
+    # Utilities
+    "python-multipart>=0.0.6",
+    "orjson>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "httpx>=0.26.0",
+    "ruff>=0.2.0",
+    "mypy>=1.8.0",
+    "faker>=22.0.0",
+]
+
+sdk = [
+    "crowdquant-sdk",
+]
+
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["lib*", "services*", "sdk*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "S", "B", "A", "C4", "ICN", "PIE", "T20", "SIM", "ERA"]
+ignore = ["S101"]  # Allow assert in tests
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
